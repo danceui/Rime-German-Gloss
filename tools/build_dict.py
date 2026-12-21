@@ -12,6 +12,7 @@ import argparse
 import csv
 import html
 import re
+import sys
 import time
 from collections import OrderedDict
 
@@ -19,6 +20,10 @@ LINE_RE = re.compile(r"^(\S+) (\S+) \[([^\]]*)\] /(.*)/\s*$")
 PAREN_RE = re.compile(r"\s*[(（]([^()（）]*)[)）]")
 MAX_TERMS = 3
 MAX_LEN = 50
+# 不是释义的说明性词条: 部首、读音提示、交叉引用
+SKIP_PREFIXES = ("Radikal", "aber Aussprache", "siehe")
+# 量词说明, 如 "ZEW für Rollen"
+ZEW_RE = re.compile(r"^ZEW\b")
 
 ARTICLE = {"m": "der", "f": "die", "n": "das"}
 NOUN_RE = re.compile(r"^[A-ZÄÖÜ][\wäöüß-]*$")
@@ -86,18 +91,33 @@ def clean_sense(sense: str) -> tuple[list[str], bool]:
     for t in re.split(r"[;,]", sense):
         t = t.strip(" .;,")
         # 跳过空的、含汉字的 (多为交叉引用)
-        if t and not re.search(r"[\u3400-\u9fff]", t):
-            terms.append(t)
+        if not t or re.search(r"[\u3400-\u9fff]", t):
+            continue
+        if t.startswith(SKIP_PREFIXES) or ZEW_RE.match(t):
+            continue
+        terms.append(t)
     return terms, is_noun
 
 
 def load_overrides(path: str) -> dict[str, str]:
     result = {}
-    with open(path, encoding="utf-8") as f:
-        for line in f:
-            if line.strip() and not line.startswith("#"):
-                word, gloss = line.rstrip("\n").split("\t", 1)
-                result[word] = gloss
+    errors = []
+    with open(path, encoding="utf-8-sig") as f:
+        for lineno, line in enumerate(f, 1):
+            line = line.rstrip("\r\n")
+            if not line.strip() or line.startswith("#"):
+                continue
+            if "\t" not in line:
+                errors.append(f"  第 {lineno} 行没有 Tab: {line}")
+                continue
+            word, gloss = line.split("\t", 1)
+            word, gloss = word.strip(), gloss.strip()
+            if not word or not gloss:
+                errors.append(f"  第 {lineno} 行缺少词或释义: {line}")
+                continue
+            result[word] = gloss
+    if errors:
+        sys.exit(f"{path} 有格式错误 (词和释义之间要用 Tab 隔开):\n" + "\n".join(errors))
     return result
 
 
