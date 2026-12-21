@@ -1,0 +1,6 @@
+patch:
+  schema_list:
+    - schema: rime_ice   # 雾凇拼音（简体原生词库）
+  # Control+Shift+G 快速开关德语释义
+  key_binder/bindings/+:
+    - { when: always, accept: Control+Shift+G, toggle: german }

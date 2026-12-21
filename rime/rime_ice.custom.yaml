@@ -1,0 +1,9 @@
+patch:
+  # 在所有过滤器之后给候选词加德语释义
+  engine/filters/+:
+    - lua_filter@*german_gloss
+  # 方案菜单 (F4 / Control+`) 里的开关, 默认开启
+  switches/+:
+    - name: german
+      reset: 1
+      states: [ 无德语, 德语 ]
