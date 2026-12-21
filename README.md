@@ -2,7 +2,9 @@
 
 用拼音打中文时，候选词旁边会显示对应的德语释义，名词自动带上 der/die/das。平时打字的同时就能顺便记德语单词。
 
-![输入 yin cang 时的候选框，每个候选词后面带德语释义](docs/images/preview.png)
+<p align="center">
+  <img src="docs/images/preview.png" alt="输入 yin cang 时的候选框，每个候选词后面带德语释义" width="441">
+</p>
 
 基于 macOS 上的 [鼠须管 (Squirrel)](https://rime.im) 输入法和 [雾凇拼音](https://github.com/iDvel/rime-ice) 方案，核心是一个 Lua 过滤器。
 
