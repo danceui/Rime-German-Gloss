@@ -1,0 +1,6 @@
+# 大数据文件, 从 GitHub 下载 (见 README)
+data/handedict.u8
+data/german_nouns.csv
+
+.DS_Store
+__pycache__/

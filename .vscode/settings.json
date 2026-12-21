@@ -1,0 +1,7 @@
+{
+  "files.associations": { "*.tsv": "plaintext" },
+  "[plaintext]": {
+    "editor.insertSpaces": false,
+    "editor.detectIndentation": false
+  }
+}
